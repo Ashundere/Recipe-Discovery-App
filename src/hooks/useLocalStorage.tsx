@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+
+//edit local storage state
 export function useLocalStorage(key: string, initialValue: any) {
   const [local, setLocal] = useState(() => {
     const value = localStorage.getItem(key);

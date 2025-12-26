@@ -35,3 +35,10 @@ strYoutube: string
 export interface RecipeResponse {
   meals: Recipe[];
 }
+
+export interface FavoritesContextType{
+    favoriteRecipes: string[]
+    addRecipe: (recipeID: string)=> void
+    removeRecipe: (recipeID: string)=> void
+    checkRecipe: (recipeID: string)=> void
+}

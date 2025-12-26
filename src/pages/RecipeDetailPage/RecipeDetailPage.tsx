@@ -1,8 +1,12 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useFetch } from "../../hooks/useFetch";
 import type { RecipeResponse, Recipe } from "../../types";
+import FavoritesContext from "../../context/FavoritesContext";
+import { useContext } from "react";
 
 export default function RecipeDetailPage(){
+
+const favoritesContext = useContext(FavoritesContext)
 
 const navigate = useNavigate()
 const { ID } = useParams()
@@ -30,6 +34,7 @@ const { ID } = useParams()
 
           </li>
         ))}
+        <button onClick={() => favoritesContext.addRecipe(ID as string)}>Add Favorite</button>
         <button onClick={()=> navigate(-1)}>Return</button>
     </div>
   );
