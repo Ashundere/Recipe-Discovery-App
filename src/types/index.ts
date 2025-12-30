@@ -12,7 +12,7 @@ export interface CategoriesResponse {
 }
 
 export interface Meal{
-idMeal: number
+idMeal: string
 strMeal: string
 strMealThumb: string
 strCategoryDescription: string
@@ -23,7 +23,7 @@ export interface MealResponse {
 }
 
 export interface Recipe{
-idMeal: number
+idMeal: string
 strMeal: string
 strCategory: string
 strArea: string
@@ -41,4 +41,8 @@ export interface FavoritesContextType{
     addRecipe: (recipeID: string)=> void
     removeRecipe: (recipeID: string)=> void
     checkRecipe: (recipeID: string)=> void
+}
+
+export interface FavoriteItemProps {
+  recipeId: string;
 }

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
-import type { FavoritesContextType} from "../../types";
+
 import FavoritesContext from "../../context/FavoritesContext";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 
@@ -9,38 +8,33 @@ interface AppProvidersProps {
   children: ReactNode;
 }
 
-  export function AppProviders({ children }: AppProvidersProps) {
-  const [favorites, setFavorites] = useState<string[]>([]);
-
-  const [favoriteRecipes, setFavoriteRecipes] = useLocalStorage("Favorites", favorites);
-
-
-useEffect(()=>{
-        console.log("Favorites Array:", favoriteRecipes)
-        setFavoriteRecipes("Favorites", favorites)
-    }, [favorites])
+export function AppProviders({ children }: AppProvidersProps) {
+  const [favoriteRecipes, setFavoriteRecipes] = useLocalStorage<string[]>("Favorites", []);
 
   const addRecipe = (recipeID: string) => {
-    if(!favorites.includes(recipeID)){
-    setFavorites((prevFavorites) => [...prevFavorites || [], recipeID])
+    if (!favoriteRecipes.includes(recipeID)) {
+      setFavoriteRecipes((prev) => [...prev, recipeID]);
     }
-  }
+  };
+
   const removeRecipe = (recipeID: string) => {
-    setFavorites(favoriteRecipes.filter((recipe)=> recipe ! == recipeID))
+    setFavoriteRecipes((prev) => prev.filter((id) => id !== recipeID));
+  };
 
-  }
+  const checkRecipe = (recipeID: string) => {
+    return favoriteRecipes.includes(recipeID);
+  };
 
-    const checkRecipe = (recipeID: string) => {
-        return favorites?.includes(recipeID)?? false
-        }
+  const FaveValue = useMemo(() => ({ 
+    favoriteRecipes, 
+    addRecipe, 
+    removeRecipe, 
+    checkRecipe 
+  }), [favoriteRecipes]);
 
-  const FaveValue: FavoritesContextType = useMemo(() => ({ favoriteRecipes, addRecipe, removeRecipe, checkRecipe}), [favoriteRecipes]);
-
-
-
-  return(
-     <FavoritesContext.Provider value={FaveValue}>
-        {children}
-     </FavoritesContext.Provider>
-  )
+  return (
+    <FavoritesContext.Provider value={FaveValue}>
+      {children}
+    </FavoritesContext.Provider>
+  );
 }

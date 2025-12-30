@@ -1,28 +1,41 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 
+export function useLocalStorage<T>(key: string, initialValue: T) {
 
-//edit local storage state
-export function useLocalStorage(key: string, initialValue: any) {
-  const [local, setLocal] = useState(() => {
-    const value = localStorage.getItem(key);
-    if(value){
-        if (typeof value == "object") {
-      return JSON.parse(value);
-    } else {
-      return value;
+  const [storedValue, setStoredValue] = useState<T>(() => {
+    if (typeof window === "undefined") return initialValue;
+    try {
+      const item = window.localStorage.getItem(key);
+      return item ? JSON.parse(item) : initialValue;
+    } catch (error) {
+      console.warn(`Error reading localStorage key "${key}":`, error);
+      return initialValue;
     }
-    } else{localStorage.setItem(key, initialValue)
-        return initialValue
-    }
-    
   });
-   const setStoredValue= (val: string): void => {
-       setLocal(val)
-       if(typeof val == 'object'){
-        localStorage.setItem(key,JSON.parse(val))
-        }else{
-            localStorage.setItem(key, val)
-        }
+
+
+  const setValue = useCallback((value: T | ((val: T) => T)) => {
+    try {
+      const valueToStore = value instanceof Function ? value(storedValue) : value;
+      setStoredValue(valueToStore);
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(key, JSON.stringify(valueToStore));
+      }
+    } catch (error) {
+      console.warn(`Error setting localStorage key "${key}":`, error);
     }
-    return [local, setStoredValue]
+  }, [key, storedValue]);
+
+
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === key && e.newValue) {
+        setStoredValue(JSON.parse(e.newValue));
+      }
+    };
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, [key]);
+
+  return [storedValue, setValue] as const;
 }

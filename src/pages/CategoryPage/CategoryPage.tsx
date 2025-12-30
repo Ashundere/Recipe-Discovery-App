@@ -22,7 +22,6 @@ const { category } = useParams()
           <li key={meal.idMeal} style={{ margin: '10px 0' }}>
             <a 
               href={`/recipe/${meal.idMeal}`}
-              style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', color: 'blue' }}
             >
               <img 
                 src={meal.strMealThumb} 
